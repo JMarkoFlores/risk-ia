@@ -47,6 +47,7 @@ class Settings(BaseSettings):
     AI_MODEL_NAME: str = "gpt-4o"
     OPENAI_API_KEY: str = ""
     GROQ_API_KEY: str = ""
+    GROQ_MODEL: str = "openai/gpt-oss-120b"
     OLLAMA_BASE_URL: str = "http://host.docker.internal:11434"
 
     # CORS

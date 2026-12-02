@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Settings, Shield, Sliders, Cpu, FileCode, Check, Sun, Moon } from 'lucide-react';
+import { Settings, Shield, Sliders, Cpu, FileCode, Check, Sun, Moon, Languages } from 'lucide-react';
 import api from '../api/client';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { RubricResponse } from '../types';
 
 export const SettingsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { theme, setTheme, isDark } = useTheme();
+  const { lang, setLang, t } = useLanguage();
 
   // Fetch active thresholds
   const { data: thresholds = [] } = useQuery({
@@ -37,10 +39,68 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-8">
       {/* Header */}
       <div className="pb-4 border-b border-slate-800">
-        <h1 className="text-2xl font-black text-white tracking-tight">Módulo 16: Configuración del Sistema y Gobernanza</h1>
+        <h1 className="text-2xl font-black text-white tracking-tight">{t('settings.title')}</h1>
         <p className="text-xs text-slate-400 mt-1">
-          Parametrización de umbrales deterministas, rúbricas de evaluación ISO/IEC 27005 y plantillas de inferencia
+          {t('settings.subtitle')}
         </p>
+      </div>
+
+      {/* Language Preference (ES / EN) */}
+      <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div className="flex items-center space-x-2">
+            <Languages className="w-5 h-5 text-sky-400" />
+            <h3 className="text-base font-bold text-white">{t('settings.langTitle')}</h3>
+          </div>
+          <span className="text-xs text-slate-400 font-mono">{t('settings.themePersistence')}</span>
+        </div>
+        <p className="text-xs text-slate-400">
+          {t('settings.langDesc')}
+        </p>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <button
+            type="button"
+            onClick={() => setLang('es')}
+            className={`p-4 rounded-xl border flex items-center justify-between transition-all ${
+              lang === 'es'
+                ? 'bg-emerald-500/10 border-emerald-500 text-white shadow-lg shadow-emerald-500/10 ring-1 ring-emerald-500'
+                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-900'
+            }`}
+          >
+            <div className="flex items-center space-x-3">
+              <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-sky-400 font-mono font-bold text-xs">
+                ES
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-bold text-white">{t('settings.langEsTitle')}</p>
+                <p className="text-xs text-slate-400">{t('settings.langEsDesc')}</p>
+              </div>
+            </div>
+            {lang === 'es' && <Check className="w-5 h-5 text-emerald-400 flex-shrink-0" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLang('en')}
+            className={`p-4 rounded-xl border flex items-center justify-between transition-all ${
+              lang === 'en'
+                ? 'bg-emerald-500/10 border-emerald-500 text-white shadow-lg shadow-emerald-500/10 ring-1 ring-emerald-500'
+                : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white hover:bg-slate-900'
+            }`}
+          >
+            <div className="flex items-center space-x-3">
+              <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800 text-emerald-400 font-mono font-bold text-xs">
+                EN
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-bold text-white">{t('settings.langEnTitle')}</p>
+                <p className="text-xs text-slate-400">{t('settings.langEnDesc')}</p>
+              </div>
+            </div>
+            {lang === 'en' && <Check className="w-5 h-5 text-emerald-400 flex-shrink-0" />}
+          </button>
+        </div>
       </div>
 
       {/* Theme Preference (Light / Dark Mode) */}
@@ -48,12 +108,12 @@ export const SettingsPage: React.FC = () => {
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center space-x-2">
             {isDark ? <Moon className="w-5 h-5 text-indigo-400" /> : <Sun className="w-5 h-5 text-amber-500" />}
-            <h3 className="text-base font-bold text-white">Preferencia Visual del Sistema (Tema)</h3>
+            <h3 className="text-base font-bold text-white">{t('settings.themeTitle')}</h3>
           </div>
-          <span className="text-xs text-slate-400 font-mono">Persistencia LocalStorage</span>
+          <span className="text-xs text-slate-400 font-mono">{t('settings.themePersistence')}</span>
         </div>
         <p className="text-xs text-slate-400">
-          Seleccione la apariencia visual de la plataforma según su entorno de trabajo o preferencia operativa.
+          {t('settings.themeDesc')}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
@@ -71,8 +131,8 @@ export const SettingsPage: React.FC = () => {
                 <Moon className="w-5 h-5" />
               </div>
               <div className="text-left">
-                <p className="text-sm font-bold text-white">Modo Oscuro (Cybersecurity Dark)</p>
-                <p className="text-xs text-slate-400">Diseñado para centros de operaciones de seguridad (SOC) y auditorías nocturnas.</p>
+                <p className="text-sm font-bold text-white">{t('settings.darkTitle')}</p>
+                <p className="text-xs text-slate-400">{t('settings.darkDesc')}</p>
               </div>
             </div>
             {theme === 'dark' && <Check className="w-5 h-5 text-emerald-400 flex-shrink-0" />}
@@ -92,8 +152,8 @@ export const SettingsPage: React.FC = () => {
                 <Sun className="w-5 h-5" />
               </div>
               <div className="text-left">
-                <p className="text-sm font-bold text-white">Modo Claro (Clean Corporate Light)</p>
-                <p className="text-xs text-slate-400">Alto contraste y legibilidad óptima para presentaciones ejecutivas e informes impresos.</p>
+                <p className="text-sm font-bold text-white">{t('settings.lightTitle')}</p>
+                <p className="text-xs text-slate-400">{t('settings.lightDesc')}</p>
               </div>
             </div>
             {theme === 'light' && <Check className="w-5 h-5 text-emerald-400 flex-shrink-0" />}
@@ -105,7 +165,7 @@ export const SettingsPage: React.FC = () => {
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl space-y-4">
         <div className="flex items-center space-x-2 pb-3 border-b border-slate-800">
           <Sliders className="w-5 h-5 text-sky-400" />
-          <h3 className="text-base font-bold text-white">Umbrales de Criticidad Deterministas (Puntuación 1–25)</h3>
+          <h3 className="text-base font-bold text-white">{t('settings.thresholdsTitle')}</h3>
         </div>
         <p className="text-xs text-slate-400">
           Los umbrales son configurables en el backend y definen los rangos numéricos de clasificación del riesgo.

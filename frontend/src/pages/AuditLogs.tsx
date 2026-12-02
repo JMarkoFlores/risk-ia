@@ -4,8 +4,10 @@ import { History, Download, Search, ShieldCheck, ShieldAlert, Filter } from 'luc
 import api from '../api/client';
 import { openAuthenticatedUrl } from '../utils/download';
 import { AuditLog } from '../types';
+import { useLanguage } from '../context/LanguageContext';
 
 export const AuditLogs: React.FC = () => {
+  const { t, lang } = useLanguage();
   const [moduleFilter, setModuleFilter] = useState('');
   const [usernameFilter, setUsernameFilter] = useState('');
   const [search, setSearch] = useState('');
@@ -37,9 +39,9 @@ export const AuditLogs: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Módulo 14: Bitácora Centralizada de Auditoría</h1>
+          <h1 className="text-2xl font-black text-white tracking-tight">{t('audit.title')}</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Registro persistente e inmutable de eventos de seguridad, ingresos, inferencias IA, validaciones y reportes
+            {t('audit.subtitle')}
           </p>
         </div>
 
@@ -48,7 +50,7 @@ export const AuditLogs: React.FC = () => {
           className="inline-flex items-center space-x-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-emerald-600/20"
         >
           <Download className="w-4 h-4" />
-          <span>Exportar Bitácora a Excel</span>
+          <span>{lang === 'en' ? 'Export Audit Trail to Excel' : 'Exportar Bitácora a Excel'}</span>
         </button>
       </div>
 

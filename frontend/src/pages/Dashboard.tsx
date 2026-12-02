@@ -21,9 +21,11 @@ import { InherentVsResidualChart } from '../components/charts/InherentVsResidual
 import { RiskEvolutionChart } from '../components/charts/RiskEvolutionChart';
 import { TreatmentComplianceChart } from '../components/charts/TreatmentComplianceChart';
 import { openAuthenticatedUrl } from '../utils/download';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Dashboard: React.FC = () => {
   const [department, setDepartment] = useState('');
+  const { t, lang } = useLanguage();
 
   // 1. Fetch Dashboard KPIs
   const { data: kpis, isLoading: loadingKpis, refetch: refetchKpis } = useQuery<DashboardKPIs>({
@@ -93,9 +95,9 @@ export const Dashboard: React.FC = () => {
       {/* Top Banner and Filter */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Dashboard Operacional y Gerencial</h1>
+          <h1 className="text-2xl font-black text-white tracking-tight">{t('dash.title')}</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Supervisión inteligente de riesgos de seguridad de la información (ISO/IEC 27005 & NIST RMF)
+            {t('dash.subtitle')}
           </p>
         </div>
 
@@ -107,18 +109,18 @@ export const Dashboard: React.FC = () => {
               onChange={(e) => setDepartment(e.target.value)}
               className="bg-transparent text-slate-200 focus:outline-none"
             >
-              <option value="">Todas las Áreas</option>
-              <option value="Tecnología">Tecnología</option>
-              <option value="Operaciones Financieras">Operaciones Financieras</option>
-              <option value="Seguridad de la Información">Seguridad de la Información</option>
-              <option value="Marketing">Marketing</option>
+              <option value="">{t('dash.allDepartments')}</option>
+              <option value="Tecnología">{t('dash.deptTech')}</option>
+              <option value="Operaciones Financieras">{t('dash.deptFinance')}</option>
+              <option value="Seguridad de la Información">{t('dash.deptSecurity')}</option>
+              <option value="Marketing">{t('dash.deptMarketing')}</option>
             </select>
           </div>
 
           <button
             onClick={() => refetchKpis()}
             className="p-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-400 hover:text-white hover:border-slate-700 transition-colors"
-            title="Refrescar datos"
+            title={t('common.refresh')}
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -128,37 +130,37 @@ export const Dashboard: React.FC = () => {
       {/* KPI Cards Grid (10 Indicators from PostgreSQL) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard
-          title="Total Riesgos"
+          title={t('dash.kpiTotalRisks')}
           value={kpis?.total_risks ?? '--'}
-          subtitle="Inventario persistido"
+          subtitle={t('dash.kpiTotalRisksSub')}
           icon={ShieldAlert}
           variant="blue"
         />
         <StatCard
-          title="Riesgos Críticos"
+          title={t('dash.kpiCritical')}
           value={kpis?.active_critical_risks ?? '--'}
-          subtitle="Atención prioritaria"
+          subtitle={t('dash.kpiCriticalSub')}
           icon={AlertTriangle}
           variant="red"
         />
         <StatCard
-          title="Pendientes Validación"
+          title={t('dash.kpiPendingVal')}
           value={kpis?.risks_pending_validation ?? '--'}
-          subtitle="Revisión humana requerida"
+          subtitle={t('dash.kpiPendingValSub')}
           icon={UserCheck}
           variant="amber"
         />
         <StatCard
-          title="Aceptación IA"
+          title={t('dash.kpiAiAccept')}
           value={kpis ? `${kpis.ai_acceptance_rate}%` : '--'}
-          subtitle="Concordancia especialista"
+          subtitle={t('dash.kpiAiAcceptSub')}
           icon={Brain}
           variant="purple"
         />
         <StatCard
-          title="Reducción Residual"
+          title={t('dash.kpiResidualRed')}
           value={kpis ? `-${kpis.avg_residual_reduction}%` : '--'}
-          subtitle="Eficacia de controles"
+          subtitle={t('dash.kpiResidualRedSub')}
           icon={TrendingDown}
           variant="emerald"
         />
@@ -167,20 +169,20 @@ export const Dashboard: React.FC = () => {
       {/* Secondary KPI bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-slate-900/40 border border-slate-800 rounded-xl text-xs">
         <div>
-          <span className="text-slate-400 block font-medium">Tratamientos Pendientes:</span>
+          <span className="text-slate-400 block font-medium">{t('dash.kpiPendingTreat')}:</span>
           <span className="text-base font-bold text-white">{kpis?.pending_treatments ?? 0}</span>
         </div>
         <div>
-          <span className="text-slate-400 block font-medium">Tratamientos Vencidos:</span>
+          <span className="text-slate-400 block font-medium">{t('dash.kpiOverdue')}:</span>
           <span className="text-base font-bold text-red-400">{kpis?.overdue_treatments ?? 0}</span>
         </div>
         <div>
-          <span className="text-slate-400 block font-medium">Tratamientos Completados:</span>
+          <span className="text-slate-400 block font-medium">{t('dash.kpiCompletedTreat')}:</span>
           <span className="text-base font-bold text-emerald-400">{kpis?.completed_treatment_rate ?? 0}%</span>
         </div>
         <div>
-          <span className="text-slate-400 block font-medium">Tiempo Promedio Validación:</span>
-          <span className="text-base font-bold text-sky-400">{kpis?.avg_validation_duration_seconds ?? 0} seg</span>
+          <span className="text-slate-400 block font-medium">{t('dash.kpiValTime')}:</span>
+          <span className="text-base font-bold text-sky-400">{kpis?.avg_validation_duration_seconds ?? 0} {lang === 'en' ? 'sec' : 'seg'}</span>
         </div>
       </div>
 
@@ -188,16 +190,20 @@ export const Dashboard: React.FC = () => {
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-xl">
         <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
           <div>
-            <h2 className="text-base font-bold text-white tracking-wide">Figura 1: Mapa de Calor de Riesgos (Matriz 5×5)</h2>
+            <h2 className="text-base font-bold text-white tracking-wide">
+              {lang === 'en' ? 'Figure 1: Risk Heatmap (5×5 Matrix)' : 'Figura 1: Mapa de Calor de Riesgos (Matriz 5×5)'}
+            </h2>
             <p className="text-xs text-slate-400">
-              Evaluación bidimensional de Probabilidad (1–5) e Impacto (1–5) basada en la rúbrica observable
+              {lang === 'en'
+                ? 'Two-dimensional evaluation of Probability (1–5) and Impact (1–5) based on observable rubric'
+                : 'Evaluación bidimensional de Probabilidad (1–5) e Impacto (1–5) basada en la rúbrica observable'}
             </p>
           </div>
           <button
             onClick={() => openAuthenticatedUrl('/api/reports/charts/1?format=png&dpi=600')}
             className="px-3 py-1.5 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-lg border border-slate-700"
           >
-            Descargar 600 DPI
+            {lang === 'en' ? 'Download 600 DPI' : 'Descargar 600 DPI'}
           </button>
         </div>
         <HeatmapMatrix cells={heatmapCells} />

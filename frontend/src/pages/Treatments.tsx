@@ -6,8 +6,10 @@ import { RiskTreatment, Risk } from '../types';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
 import { SequentialNav } from '../components/common/SequentialNav';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Treatments: React.FC = () => {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [selectedTreatment, setSelectedTreatment] = useState<RiskTreatment | null>(null);
   const [isResidualModalOpen, setIsResidualModalOpen] = useState(false);
@@ -83,9 +85,9 @@ export const Treatments: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Módulos 7 & 8: Tratamiento y Monitoreo de Riesgos</h1>
+          <h1 className="text-2xl font-black text-white tracking-tight">{t('treat.title')}</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Estrategias de control (Evitar, Mitigar, Transferir, Aceptar), avance de tareas y valoración del riesgo residual
+            {t('treat.subtitle')}
           </p>
         </div>
 

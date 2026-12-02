@@ -5,8 +5,10 @@ import api from '../api/client';
 import { Asset } from '../types';
 import { Modal } from '../components/common/Modal';
 import { SequentialNav } from '../components/common/SequentialNav';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Assets: React.FC = () => {
+  const { t, lang } = useLanguage();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
@@ -58,9 +60,9 @@ export const Assets: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Módulo 2: Gestión de Activos de Información</h1>
+          <h1 className="text-2xl font-black text-white tracking-tight">{t('assets.title')}</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Inventario centralizado de activos críticos y valoración de la tríada de seguridad (CID: 1 a 5)
+            {t('assets.subtitle')}
           </p>
         </div>
 
@@ -72,7 +74,7 @@ export const Assets: React.FC = () => {
           className="inline-flex items-center space-x-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-emerald-600/20"
         >
           <Plus className="w-4 h-4" />
-          <span>Registrar Activo</span>
+          <span>{lang === 'en' ? 'Register Asset' : 'Registrar Activo'}</span>
         </button>
       </div>
 

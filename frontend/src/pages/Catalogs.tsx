@@ -11,8 +11,10 @@ import {
 } from '../types';
 import { Modal } from '../components/common/Modal';
 import { SequentialNav } from '../components/common/SequentialNav';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Catalogs: React.FC = () => {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'threats' | 'vulns' | 'controls'>('threats');
 
@@ -290,10 +292,10 @@ export const Catalogs: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center space-x-2">
-            <span>Amenazas, Vulnerabilidades y Controles</span>
+            <span>{t('catalogs.title')}</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Módulo 3: Taxonomías CRUD normalizadas vinculadas a ISO/IEC 27001 Anexo A, ISO/IEC 27005 y NIST SP 800-30
+            {t('catalogs.subtitle')}
           </p>
         </div>
 

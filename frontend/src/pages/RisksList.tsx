@@ -6,8 +6,10 @@ import api from '../api/client';
 import { Risk } from '../types';
 import { Badge } from '../components/common/Badge';
 import { SequentialNav } from '../components/common/SequentialNav';
+import { useLanguage } from '../context/LanguageContext';
 
 export const RisksList: React.FC = () => {
+  const { t, lang } = useLanguage();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [departmentFilter, setDepartmentFilter] = useState('');
@@ -34,9 +36,9 @@ export const RisksList: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Registro Centralizado de Riesgos</h1>
+          <h1 className="text-2xl font-black text-white tracking-tight">{t('risks.title')}</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Módulo 4: Gestión del inventario de escenarios de riesgo, activos afectados y controles
+            {t('risks.subtitle')}
           </p>
         </div>
 
@@ -46,7 +48,7 @@ export const RisksList: React.FC = () => {
             className="inline-flex items-center space-x-2 px-3.5 py-2.5 bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 border border-sky-500/30 rounded-lg text-xs font-bold transition-all"
           >
             <Brain className="w-4 h-4" />
-            <span>Módulo de Evaluación IA →</span>
+            <span>{lang === 'en' ? 'AI Assessment Module →' : 'Módulo de Evaluación IA →'}</span>
           </Link>
 
           <Link
@@ -54,7 +56,7 @@ export const RisksList: React.FC = () => {
             className="inline-flex items-center space-x-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-emerald-600/20 transition-all"
           >
             <Plus className="w-4 h-4" />
-            <span>Registrar Nuevo Riesgo</span>
+            <span>{t('risks.newButton')}</span>
           </Link>
         </div>
       </div>
@@ -67,7 +69,7 @@ export const RisksList: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por código, nombre o escenario..."
+            placeholder={t('risks.searchPlaceholder')}
             className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-4 py-2 text-xs text-white focus:outline-none focus:border-emerald-500"
           />
         </div>

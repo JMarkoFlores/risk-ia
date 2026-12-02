@@ -5,8 +5,10 @@ import api from '../api/client';
 import { openAuthenticatedUrl } from '../utils/download';
 import { Experiment } from '../types';
 import { Modal } from '../components/common/Modal';
+import { useLanguage } from '../context/LanguageContext';
 
 export const ExperimentsPage: React.FC = () => {
+  const { t, lang } = useLanguage();
   const queryClient = useQueryClient();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sampleCount, setSampleCount] = useState(50);
@@ -46,9 +48,9 @@ export const ExperimentsPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Módulo de Investigación Científica</h1>
+          <h1 className="text-2xl font-black text-white tracking-tight">{t('exp.title')}</h1>
           <p className="text-xs text-slate-400 mt-1">
-            Sección 6: Evaluación experimental cuantitativa de consistencia, concordancia ordinal (Kappa) y utilidad operativa
+            {t('exp.subtitle')}
           </p>
         </div>
 
@@ -57,7 +59,7 @@ export const ExperimentsPage: React.FC = () => {
           className="inline-flex items-center space-x-2 px-4 py-2 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold shadow-lg shadow-purple-600/20"
         >
           <Play className="w-4 h-4" />
-          <span>Ejecutar Benchmark Experimental</span>
+          <span>{lang === 'en' ? 'Run Experimental Benchmark' : 'Ejecutar Benchmark Experimental'}</span>
         </button>
       </div>
 

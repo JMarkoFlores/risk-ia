@@ -14,8 +14,10 @@ import {
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
 import { SequentialNav } from '../components/common/SequentialNav';
+import { useLanguage } from '../context/LanguageContext';
 
 export const AiAssessments: React.FC = () => {
+  const { t, lang } = useLanguage();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -177,10 +179,10 @@ export const AiAssessments: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center space-x-2">
             <Brain className="w-7 h-7 text-sky-400" />
-            <span>Evaluación de Riesgos con IA</span>
+            <span>{t('ai.title')}</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Módulo 5: Consola centralizada de inferencia asistida, comparación de modelos y explicabilidad técnica (XAI)
+            {t('ai.subtitle')}
           </p>
         </div>
 
@@ -189,7 +191,7 @@ export const AiAssessments: React.FC = () => {
           className="inline-flex items-center space-x-2 px-4 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-lg text-xs font-bold transition-all self-start sm:self-auto"
         >
           <UserCheck className="w-4 h-4" />
-          <span>Ir a Validación Humana →</span>
+          <span>{t('ai.goToValidation')}</span>
         </button>
       </div>
 
@@ -206,7 +208,7 @@ export const AiAssessments: React.FC = () => {
           <div>
             <div className="flex items-center space-x-2">
               <span className="text-xs font-bold text-white uppercase tracking-wider">
-                Estado del Motor de IA:
+                {t('ai.providerBannerTitle')}
               </span>
               <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${
                 aiStatus?.is_real_inference
@@ -239,7 +241,7 @@ export const AiAssessments: React.FC = () => {
             className="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded border border-slate-700 font-sans font-semibold"
           >
             <RefreshCw className={`w-3 h-3 ${reloadH5Mutation.isPending ? 'animate-spin' : ''}`} />
-            <span>Sincronizar .h5</span>
+            <span>{t('ai.syncH5')}</span>
           </button>
           <a
             href="/motor/"
@@ -248,7 +250,7 @@ export const AiAssessments: React.FC = () => {
             className="inline-flex items-center space-x-1 px-2.5 py-1.5 bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 rounded border border-purple-500/30 font-sans font-semibold"
           >
             <ExternalLink className="w-3 h-3" />
-            <span>Motor Streamlit</span>
+            <span>{t('ai.motorStreamlit')}</span>
           </a>
         </div>
       </div>

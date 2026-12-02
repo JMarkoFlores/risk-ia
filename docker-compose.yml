@@ -57,6 +57,8 @@ services:
       N8N_BASE_URL: http://n8n:5678
       MOTOR_API_URL: http://motor-flask:5000
       MODELS_DIR: /app/models
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     volumes:

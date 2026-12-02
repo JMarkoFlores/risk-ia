@@ -14,7 +14,7 @@ from app.routers import (
     auth_router, users_router, assets_router, catalogs_router,
     risks_router, assessments_router, treatments_router,
     analytics_router, reports_router, audit_router,
-    experiments_router, configs_router
+    experiments_router, configs_router, chat_router
 )
 
 
@@ -98,3 +98,4 @@ app.include_router(reports_router, prefix="/api")
 app.include_router(audit_router, prefix="/api")
 app.include_router(experiments_router, prefix="/api")
 app.include_router(configs_router, prefix="/api")
+app.include_router(chat_router, prefix="/api")

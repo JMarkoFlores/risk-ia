@@ -11,10 +11,11 @@ from app.routers.reports import router as reports_router
 from app.routers.audit import router as audit_router
 from app.routers.experiments import router as experiments_router
 from app.routers.configs import router as configs_router
+from app.routers.chat import router as chat_router
 
 __all__ = [
     "auth_router", "users_router", "assets_router", "catalogs_router",
     "risks_router", "assessments_router", "treatments_router",
     "analytics_router", "reports_router", "audit_router",
-    "experiments_router", "configs_router"
+    "experiments_router", "configs_router", "chat_router"
 ]

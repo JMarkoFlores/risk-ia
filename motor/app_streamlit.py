@@ -130,7 +130,7 @@ with st.sidebar:
     st.subheader("Sincronización con App Principal")
     if st.button("🔄 Recargar .h5 en Backend RiskIA", use_container_width=True):
         try:
-            r = requests.post(f"{BACKEND_URL}/api/assessments/h5-reload", timeout=10)
+            r = requests.post(f"{BACKEND_URL}/api/assessments/h5-reload", timeout=35)
             if r.status_code == 200:
                 st.success("Backend sincronizado con el último .h5")
             else:
@@ -152,7 +152,7 @@ with st.sidebar:
         )
         if res and res.get("metadata"):
             try:
-                requests.post(f"{BACKEND_URL}/api/assessments/h5-reload", timeout=5)
+                requests.post(f"{BACKEND_URL}/api/assessments/h5-reload", timeout=30)
             except Exception:
                 pass
             st.success("Pipeline completo finalizado, pruebas estadísticas aprobadas y .h5 sincronizado.")
@@ -309,7 +309,7 @@ with tab_cv:
         })
         if res and res.get("metadata"):
             try:
-                requests.post(f"{BACKEND_URL}/api/assessments/h5-reload", timeout=5)
+                requests.post(f"{BACKEND_URL}/api/assessments/h5-reload", timeout=30)
             except Exception:
                 pass
             st.success("Validación y pruebas estadísticas aprobadas. Artefacto .h5 exportado y sincronizado.")
@@ -653,7 +653,7 @@ with tab_test:
     st.subheader("Verificación de Sincronización con Backend RiskIA")
     if st.button("🔎 Verificar Estado .h5 en Backend Principal"):
         try:
-            r = requests.get(f"{BACKEND_URL}/api/assessments/h5-status", timeout=5)
+            r = requests.get(f"{BACKEND_URL}/api/assessments/h5-status", timeout=15)
             st.json(r.json())
         except Exception as e:
             st.error(f"Error consultando {BACKEND_URL}/api/assessments/h5-status: {e}")

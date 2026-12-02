@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { FileText, Download, FileSpreadsheet, Image as ImageIcon, CheckCircle, ExternalLink } from 'lucide-react';
 import { openAuthenticatedUrl } from '../utils/download';
+import { useLanguage } from '../context/LanguageContext';
 
 export const ReportsPage: React.FC = () => {
+  const { t, lang } = useLanguage();
   const [department, setDepartment] = useState('');
   const [dpi, setDpi] = useState(600);
 
@@ -19,9 +21,9 @@ export const ReportsPage: React.FC = () => {
     <div className="space-y-8">
       {/* Header */}
       <div className="pb-4 border-b border-slate-800">
-        <h1 className="text-2xl font-black text-white tracking-tight">Módulo 13: Centro de Reportes y Exportaciones Científicas</h1>
+        <h1 className="text-2xl font-black text-white tracking-tight">{t('reports.title')}</h1>
         <p className="text-xs text-slate-400 mt-1">
-          Generación de informes ejecutivos en PDF y Word, planillas analíticas en Excel y figuras científicas a 600 DPI para publicación
+          {t('reports.subtitle')}
         </p>
       </div>
 

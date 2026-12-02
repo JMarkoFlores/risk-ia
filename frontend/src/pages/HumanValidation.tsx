@@ -12,8 +12,10 @@ import {
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
 import { SequentialNav } from '../components/common/SequentialNav';
+import { useLanguage } from '../context/LanguageContext';
 
 export const HumanValidation: React.FC = () => {
+  const { t, lang } = useLanguage();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
 
@@ -175,19 +177,19 @@ export const HumanValidation: React.FC = () => {
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center space-x-2">
             <UserCheck className="w-7 h-7 text-emerald-400" />
-            <span>Validación Humana Formal (Human-in-the-Loop)</span>
+            <span>{t('val.title')}</span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Módulo 6: Supervisión humana innegociable. Ninguna recomendación de IA se aplica sin validación formal.
+            {t('val.subtitle')}
           </p>
         </div>
 
         <div className="flex items-center space-x-2 text-xs font-mono text-slate-400 self-start sm:self-auto">
           <span className="px-3 py-1 bg-slate-900 rounded-lg border border-slate-800">
-            Pendientes: <b className="text-amber-400">{pendingList.length}</b>
+            {lang === 'en' ? 'Pending' : 'Pendientes'}: <b className="text-amber-400">{pendingList.length}</b>
           </span>
           <span className="px-3 py-1 bg-slate-900 rounded-lg border border-slate-800">
-            Histórico: <b className="text-white">{historyList.length}</b>
+            {lang === 'en' ? 'History' : 'Histórico'}: <b className="text-white">{historyList.length}</b>
           </span>
         </div>
       </div>
