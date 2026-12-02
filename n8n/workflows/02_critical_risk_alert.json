@@ -1,0 +1,60 @@
+{
+  "name": "02 - Alerta sobre riesgos críticos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "critical_risk_alert",
+        "options": {}
+      },
+      "name": "Webhook Riesgo Crítico",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const body = $json.body;\nif (body.score < 17) {\n  return []; // Ignorar si no es crítico\n}\nreturn [{\n  json: {\n    alert_type: 'ALERTA ROJA - RIESGO CRÍTICO',\n    risk_code: body.risk_code,\n    score: body.score,\n    level: body.level,\n    justification: body.justification,\n    urgency: 'INMEDIATA',\n    email_subject: `[CRÍTICO] Alerta de Ciberseguridad: ${body.risk_code} - Puntuación ${body.score}/25`\n  }\n}];"
+      },
+      "name": "Filtrar y Evaluar Severidad",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "toEmail": "ciso@riskia.local,soc@riskia.local",
+        "subject": "={{$json.email_subject}}",
+        "text": "=ATENCIÓN URGENTE:\n\nSe ha identificado un riesgo de nivel CRÍTICO en la plataforma RiskIA.\nCódigo: {{$json.risk_code}}\nPuntuación: {{$json.score}} / 25\nNivel: {{$json.level}}\n\nJustificación IA: {{$json.justification}}\n\nPor favor ingrese a la plataforma para coordinar la validación y tratamiento inmediato."
+      },
+      "name": "Notificar Comité CISO / SOC",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Riesgo Crítico": {
+      "main": [
+        [
+          {
+            "node": "Filtrar y Evaluar Severidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar y Evaluar Severidad": {
+      "main": [
+        [
+          {
+            "node": "Notificar Comité CISO / SOC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

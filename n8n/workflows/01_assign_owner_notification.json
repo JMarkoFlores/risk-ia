@@ -1,0 +1,60 @@
+{
+  "name": "01 - Notificar asignación de responsables",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "assign_owner",
+        "options": {}
+      },
+      "name": "Webhook RiskIA",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Verificar secreto de RiskIA\nconst secret = $json.headers['x-riskia-secret'] || $json['headers']?.['X-RiskIA-Secret'];\nif (secret !== 'riskia_n8n_secret_token_123') {\n  throw new Error('No autorizado: Token de webhook incorrecto.');\n}\nreturn [{\n  json: {\n    event: 'ASSIGN_OWNER',\n    risk_code: $json.body.risk_code,\n    title: $json.body.title,\n    owner_id: $json.body.owner_id,\n    due_date: $json.body.due_date,\n    notification_message: `Se le ha asignado el plan de tratamiento '${$json.body.title}' para el riesgo ${$json.body.risk_code}. Fecha límite: ${$json.body.due_date}.`\n  }\n}];"
+      },
+      "name": "Validar y Preparar Notificación",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#ciberseguridad-alertas",
+        "text": "={{$json.notification_message}}",
+        "attachments": []
+      },
+      "name": "Enviar Notificación",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook RiskIA": {
+      "main": [
+        [
+          {
+            "node": "Validar y Preparar Notificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar y Preparar Notificación": {
+      "main": [
+        [
+          {
+            "node": "Enviar Notificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

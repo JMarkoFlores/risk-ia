@@ -1,0 +1,75 @@
+# Python
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+**/.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Node / Frontend
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+frontend/dist/
+coverage/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Generated ML/DL Artifacts, Uploads & Exports
+motor/models/*
+!motor/models/.gitkeep
+backend/models/*
+!backend/models/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/exports/*
+!backend/exports/.gitkeep
+uploads/*
+!uploads/.gitkeep
+*.h5
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs, Temp & IDE
+*.log
+test.txt
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local Data Volumes
+postgres_data/
+redis_data/
+langflow_data/
+n8n_data/

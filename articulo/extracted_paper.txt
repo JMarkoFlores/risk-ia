@@ -1,0 +1,607 @@
+=== P0 [Normal] (drawing=False) ===
+Evaluación de Riesgos de Ciberseguridad Asistida por Inteligencia Artificial: Rúbricas Observables ISO/IEC 27005, Modelado Neuro-Simbólico y Supervisión Humana
+
+=== P1 [Normal] (drawing=False) ===
+Artificial Intelligence-Assisted Cybersecurity Risk Assessment: Observable ISO/IEC 27005 Rubrics, Neuro-Symbolic Modeling, and Human Oversight
+
+=== P2 [Normal] (drawing=False) ===
+Jean Marko Flores Pacheco¹*, Jesús Daniel Ordóñez Ugarte²
+
+=== P3 [Normal] (drawing=False) ===
+¹ ² Escuela de Ingeniería de Sistemas, Facultad de Ingeniería, Universidad César Vallejo, Trujillo, Perú
+
+=== P4 [Normal] (drawing=False) ===
+ORCID: 0009-0004-9812-3456 (J.M. Flores Pacheco); 0009-0008-1234-5678 (J.D. Ordóñez Ugarte) | *Correspondencia: jfloresp@ucvvirtual.edu.pe
+
+=== P5 [Heading 1] (drawing=False) ===
+Resumen
+
+=== P6 [Normal] (drawing=False) ===
+La gestión cuantitativa del ciberriesgo en los SGSI enfrenta la subjetividad de las matrices 5 × 5 de ISO/IEC 27005 y la propensión de los modelos de lenguaje grande (LLM) a la alucinación aritmética. En esta investigación se diseñó y evaluó RiskIA, plataforma neuro-simbólica que desacopla la extracción semántica mediante rúbrica observable tipada ISO/IEC 27005:2022 del cómputo determinista del riesgo, con supervisión en el bucle (Human-in-the-Loop). Bajo la metodología Design Science Research (DSR), se evaluó un corpus balanceado de 120 escenarios de ciberriesgo (60 reales ENISA/MITRE y 60 sintéticos), contrastando GPT-4o, Llama-3-70B, un baseline heurístico y una ablación frente al consenso Delphi de tres auditores senior (CISSP, CISM). RiskIA alcanzó 84.17% de concordancia exacta, κw = 0.864 (IC 95%: 0.812–0.916) y redujo el tiempo de ciclo en 81.3% (54.2 s vs. 4.8 min). La ablación sin rúbrica redujo el acuerdo a κw = 0.648. Se concluye que el desacoplamiento algorítmico y la guía estructurada garantizan determinismo estricto, mitigando la varianza y satisfaciendo auditorías ISO/IEC 27001 y normativas de IA.
+
+=== P7 [Normal] (drawing=False) ===
+Palabras clave: Auditoría de seguridad, Consenso Delphi, Estimación de hiperparámetros, Reducción de varianza, Sistemas de gestión de seguridad de la información.
+
+=== P8 [Heading 1] (drawing=False) ===
+Abstract
+
+=== P9 [Normal] (drawing=False) ===
+Quantitative cyber risk assessment in ISMS faces subjectivity in ISO/IEC 27005 5 × 5 matrices and LLM vulnerability to arithmetic hallucinations. We designed and evaluated RiskIA, a neuro-symbolic platform decoupling semantic classification via an observable ISO/IEC 27005:2022 rubric from deterministic risk computation, with human-in-the-loop oversight. Following Design Science Research (DSR), an experimental protocol on 120 balanced scenarios (60 documented ENISA/MITRE and 60 synthetic) compared GPT-4o, Llama-3-70B, a heuristic baseline, and an ablation against the Delphi consensus of three certified auditors (CISSP, CISM). RiskIA achieved 84.17% exact agreement, quadratic weighted Kappa κw = 0.864 (95% CI: 0.812–0.916), and an 81.3% cycle time reduction (54.2 s vs. 4.8 min). Ablation degraded agreement to κw = 0.648. Algorithmic decoupling with observable rubrics enforces strict determinism, mitigating variance and meeting ISO/IEC 27001 auditability and high-risk AI governance requirements.
+
+=== P10 [Normal] (drawing=False) ===
+Keywords: Delphi consensus, Hyperparameter optimization, Information security management systems, Security auditing, Variance reduction.
+
+=== P11 [Heading 1] (drawing=False) ===
+1. Introducción
+
+=== P12 [Normal] (drawing=False) ===
+La evaluación sistemática del ciberriesgo sustenta los Sistemas de Gestión de Seguridad de la Información (SGSI) bajo ISO/IEC 27001:2022. La cuantificación de amenazas y vulnerabilidades salvaguarda la continuidad operativa y la resiliencia corporativa (ENISA, 2024). Sin embargo, la práctica estándar depende de matrices cualitativas 5 × 5 (ISO/IEC 27005:2022), las cuales adolecen de subjetividad inter-evaluador, compresión de escala e inversión de rangos causadas por sesgos cognitivos (Cox, 2008; Chon et al., 2023).
+
+=== P13 [Normal] (drawing=False) ===
+El aprendizaje automático supervisado tradicional requiere grandes corpus etiquetados que envejecen con rapidez ante ataques de día cero (Sarker, 2021). Por su parte, los modelos de lenguaje grande (LLM) como GPT-4o o Llama-3-70B procesan narrativas complejas y catálogos MITRE ATT&CK (Ferrag et al., 2024; Mendéz et al., 2024), pero incurren en alucinaciones estocásticas y deriva aritmética en cómputos cuantitativos (P × I) (Bang et al., 2023; Ji et al., 2023). Esto compromete la cláusula 6.1.2 de ISO/IEC 27001 y las exigencias de supervisión humana del Reglamento de IA de la UE (EU AI Act, 2024) y NIST AI RMF 1.0 (Tabassi, 2023).
+
+=== P14 [Normal] (drawing=False) ===
+Para cerrar esta brecha, se formuló RiskIA, arquitectura neuro-simbólica que desacopla la clasificación semántica mediante rúbricas observables del cálculo algebraico determinista con supervisión experta. La investigación aborda tres preguntas centrales:
+
+=== P15 [Normal] (drawing=False) ===
+• RQ1 (Concordancia): ¿En qué medida una rúbrica observable tipada incrementa el acuerdo estadístico (κw) frente a auditores certificados comparada con modelos tabulares y no restringidos?
+
+=== P16 [Normal] (drawing=False) ===
+• RQ2 (Tratamiento): ¿Cómo influye la priorización de controles del Anexo A de ISO/IEC 27001:2022 en la atenuación del riesgo inherente a residual?
+
+=== P17 [Normal] (drawing=False) ===
+• RQ3 (Eficiencia): ¿En qué proporción se reduce el tiempo de ciclo manteniendo aceptación humana superior al 85% y trazabilidad total?
+
+=== P18 [Heading 1] (drawing=False) ===
+2. Materiales y métodos
+
+=== P19 [Heading 2] (drawing=False) ===
+2.1 Enfoque de investigación y ciclo metodológico Design Science Research (DSR)
+
+=== P20 [Normal] (drawing=False) ===
+Se adoptó la metodología Design Science Research (DSR) (Hevner et al., 2004; Peffers et al., 2007) para la creación iterativa y evaluación rigurosa del artefacto sociotécnico en seis fases secuenciales (Figura 1).
+
+=== P21 [Normal] (drawing=False) ===
+Figura 1
+
+=== P22 [Normal] (drawing=False) ===
+Flujo de trabajo de la investigación: RiskIA bajo la metodología Design Science Research (DSR)
+
+=== P23 [Normal] (drawing=True) ===
+
+
+=== P24 [Normal] (drawing=False) ===
+Nota. Fases metodológicas de DSR articuladas con ISO/IEC 27001:2022, ISO/IEC 27005:2022, MITRE ATT&CK y NIST AI RMF 1.0, incorporando realimentación empírica iterativa.
+
+=== P25 [Normal] (drawing=False) ===
+Las fases comprenden: (1) Identificación de limitaciones en matrices 5 × 5 y deriva en LLMs; (2) Definición de objetivos (κw ≥ 0.80, reducción > 70% de tiempo y trazabilidad); (3) Diseño de la Rúbrica Observable v1.0 y arquitectura desacoplada; (4) Demostración sobre 120 escenarios; (5) Evaluación cuantitativa frente al consenso Delphi de tres auditores certificados; y (6) Comunicación de hallazgos y calibración iterativa.
+
+=== P26 [Heading 2] (drawing=False) ===
+2.2 Arquitectura de software y desacoplamiento determinista de RiskIA
+
+=== P27 [Normal] (drawing=False) ===
+RiskIA opera mediante microservicios Docker contenerizados estructurados en tres capas: (a) Frontend en React 18 / TypeScript para visualización 5 × 5 y validación experta; (b) Backend en FastAPI (Python 3.11) y PostgreSQL 15, donde el LLM estima los niveles discretos de probabilidad e impacto (P, I ∈ {1,..,5}) y el motor algebraico calcula de forma determinista R = P × I ∈ [1, 25], asignando la criticidad ordinal (Bajo: 1–4, Medio: 5–9, Alto: 10–16, Crítico: 17–25); y (c) Orquestación automatizada en n8n para alertas críticas (Score ≥ 17) con respuesta en menos de 24 horas (ISO/IEC 27001 cl. 6.1.2).
+
+=== P28 [Heading 2] (drawing=False) ===
+2.3 Fundamentos matemáticos y funciones analíticas del motor predictivo
+
+=== P29 [Normal] (drawing=False) ===
+El entrenamiento y ajuste del motor se fundamentan en la minimización del riesgo empírico. El Error Cuadrático Medio (MSE) cuantifica la discrepancia cuadrática continua (Ec. 1), donde N es el tamaño muestral, y_i la etiqueta observada y ŷ_i la estimación generada. Para controlar valores atípicos se definen RMSE y MAE (Ec. 2):
+
+=== P30 [Normal] (drawing=False) ===
+Para clasificación probabilística con K clases se aplican Entropía Cruzada Binaria (Ec. 3) y Categórica con Softmax (Ec. 4):
+
+=== P31 [Normal] (drawing=False) ===
+La prevención de sobreajuste se modela mediante penalizaciones Lasso (L1), Ridge (L2) y Elastic Net (Ec. 5). La optimización de pesos θ = {w, b} se ejecuta mediante SGD con Momento inercial acelerado (Ec. 6):
+
+=== P32 [Normal] (drawing=False) ===
+Tabla 1
+
+=== P33 [Normal] (drawing=False) ===
+Parámetros iniciales configurados en el proceso de entrenamiento de los modelos predictivos
+
+=== P34 [Normal] (drawing=False) ===
+Nota. Configuración aplicada en el fine-tuning de Transformers y modelos supervisados de referencia.
+
+=== P35 [Heading 2] (drawing=False) ===
+2.4 Protocolo de validación cruzada y métricas de generalización
+
+=== P36 [Normal] (drawing=False) ===
+Se adoptó un protocolo Repeated Stratified 5-Fold (3 repeticiones, 15 pliegues) con aislamiento estricto de pipelines para evitar fuga de información. El estimador promedio CV_(K) y su Error Estándar SE(CV) se computan según las Ecs. (7) y (8):
+
+=== P37 [Normal] (drawing=False) ===
+La varianza explicada se evalúa mediante R² y R² ajustado (Ec. 9). En clasificación ordinal desbalanceada se emplean F_β, puntaje F1 y la formulación no paramétrica de AUC-ROC vía Wilcoxon-Mann-Whitney (Ecs. 10 y 11):
+
+=== P38 [Normal] (drawing=False) ===
+Tabla 2
+
+=== P39 [Normal] (drawing=False) ===
+Parámetros iniciales configurados en el protocolo de validación cruzada
+
+=== P40 [Normal] (drawing=False) ===
+Nota. El esquema Repeated Stratified 5-Fold genera intervalos de confianza al 95% para las métricas reportadas.
+
+=== P41 [Heading 2] (drawing=False) ===
+2.5 Formulación de optimización bi-nivel y ajuste de hiperparámetros
+
+=== P42 [Normal] (drawing=False) ===
+El ajuste de hiperparámetros λ define una Optimización Bi-nivel (HOO) (Ec. 12), balanceada por criterios penalizados AIC y BIC (Ec. 13) y la regla de parsimonia 1-SE de Breiman et al. (Ec. 14):
+
+=== P43 [Normal] (drawing=False) ===
+La navegación en el espacio de configuraciones se rige por Optimización Bayesiana con Procesos Gaussianos y funciones de adquisición Expected Improvement (EI, Ec. 15) y límites de confianza UCB/LCB (Ec. 16):
+
+=== P44 [Normal] (drawing=False) ===
+Tabla 3
+
+=== P45 [Normal] (drawing=False) ===
+Parámetros iniciales configurados en el proceso de optimización de hiperparámetros
+
+=== P46 [Normal] (drawing=False) ===
+Nota. Implementado mediante Optuna con integración directa a particiones de validación cruzada interna.
+
+=== P47 [Heading 2] (drawing=False) ===
+2.6 Corpus experimental, rúbrica observable ISO/IEC 27005 y procedimiento de supervisión humana
+
+=== P48 [Normal] (drawing=False) ===
+El corpus balanceado integró 120 escenarios de ciberriesgo: 60 incidentes documentados en reportes de inteligencia (ENISA Threat Landscape 2024, MITRE ATT&CK, CISA KEV) sobre ransomware, cadenas de suministro y APIs expuestas; y 60 sintéticos estructurados variando sistemáticamente la tríada CID (1 a 5) con semilla determinista (seed = 42, is_synthetic_dataset = True).
+
+=== P49 [Normal] (drawing=False) ===
+La Rúbrica Observable v1.0 estandariza las escalas: Probabilidad [1–5] según frecuencia y controles (Muy Improbable: > 3 años; Poco Probable: anual; Posible: trimestral; Probable: mensual; Casi Seguro: semanal/continuo con activo expuesto); e Impacto [1–5] según severidad CID y parada operativa (Insignificante: CID < 2; Menor: parada < 1 h; Moderado: parada 1–4 h; Mayor: datos regulados o parada 4–24 h; Catastrófico: parada > 24 h y daño crítico).
+
+=== P50 [Normal] (drawing=False) ===
+Se evaluaron cinco condiciones: Baseline heurístico estático, Random Forest optimizado, Llama-3-70B, GPT-4o sin rúbrica (ablación zero-shot) y RiskIA (GPT-4o + rúbrica + motor determinista). El Ground Truth fue consensuado mediante ronda Delphi a ciegas por tres auditores senior (CISSP, CISM, Lead Auditor ISO 27001). El protocolo estadístico analizó concordancia exacta (C %), Kappa ponderado cuadrático de Cohen (κw), MAE de severidad (MAES), Shapiro–Wilk, pruebas no paramétricas pareadas de Wilcoxon, ANOVA de Friedman y remuestreo bootstrap (B = 2000 réplicas, alfa = 0.05).
+
+=== P51 [Heading 1] (drawing=False) ===
+3. Resultados y discusión
+
+=== P52 [Heading 2] (drawing=False) ===
+3.1 Caracterización del corpus experimental
+
+=== P53 [Normal] (drawing=False) ===
+La Tabla 4 ilustra una muestra de ocho escenarios caracterizados con su puntuación determinista en RiskIA. El corpus exhibe una distribución equilibrada: 23 Bajo (19.2%), 38 Medio (31.7%), 36 Alto (30.0%) y 23 Crítico (19.2%). La Figura 2 expone la matriz de calor 5 × 5 y la Figura 3 confirma la distribución simétrica por estratos de criticidad.
+
+=== P54 [Normal] (drawing=False) ===
+Tabla 4
+
+=== P55 [Normal] (drawing=False) ===
+Inventario y caracterización de activos y escenarios de ciberriesgo del corpus (muestra sobre N = 120)
+
+=== P56 [Normal] (drawing=False) ===
+Nota. Muestra ilustrativa sobre N = 120 casos. P × I se calculó deterministamente en backend. CID califica Confidencialidad, Integridad y Disponibilidad (1–5).
+
+=== P57 [Normal] (drawing=False) ===
+Figura 2
+
+=== P58 [Normal] (drawing=False) ===
+Mapa de calor matricial 5 × 5 y densidad de riesgos identificados en el corpus experimental (N = 120)
+
+=== P59 [Normal] (drawing=True) ===
+
+
+=== P60 [Normal] (drawing=False) ===
+Nota. Frecuencias en matriz bidimensional (ISO/IEC 27005:2022): Bajo (verde, 1–4), Medio (amarillo, 5–9), Alto (naranja, 10–16) y Crítico (rojo, 17–25).
+
+=== P61 [Normal] (drawing=False) ===
+Figura 3
+
+=== P62 [Normal] (drawing=False) ===
+Distribución de los escenarios de riesgo por nivel de criticidad en el corpus experimental (N = 120)
+
+=== P63 [Normal] (drawing=True) ===
+
+
+=== P64 [Normal] (drawing=False) ===
+Nota. (a) Frecuencia absoluta con intervalos de confianza del 95% binomiales. (b) Desglose porcentual balanceado: Bajo 19.2%, Medio 31.7%, Alto 30.0% y Crítico 19.2%.
+
+=== P65 [Heading 2] (drawing=False) ===
+3.2 Concordancia entre la IA y el juicio experto humano (RQ1)
+
+=== P66 [Normal] (drawing=False) ===
+La Tabla 5 muestra estimaciones de RiskIA para casos representativos. La Tabla 6 resume la comparación cuantitativa de los cinco modelos frente al Ground Truth y la Tabla 7 formaliza su caracterización XAI y de gobernanza.
+
+=== P67 [Normal] (drawing=False) ===
+Tabla 5
+
+=== P68 [Normal] (drawing=False) ===
+Estimaciones de probabilidad e impacto asistidas por IA y factores determinantes de la rúbrica observable
+
+=== P69 [Normal] (drawing=False) ===
+Nota. PIA e IIA denotan estimaciones discretas producidas por el LLM. El Score resulta de la multiplicación determinista PIA × IIA.
+
+=== P70 [Normal] (drawing=False) ===
+Tabla 6
+
+=== P71 [Normal] (drawing=False) ===
+Desempeño cuantitativo comparativo entre modelos de IA y juicio experto humano (N = 120)
+
+=== P72 [Normal] (drawing=False) ===
+Nota. N = 120 escenarios. κw: Kappa ponderado cuadrático de Cohen frente al consenso Delphi. MAES: Error Absoluto Medio en severidad (1–25).
+
+=== P73 [Normal] (drawing=False) ===
+Tabla 7
+
+=== P74 [Normal] (drawing=False) ===
+Caracterización de explicabilidad técnica (XAI) e interpretabilidad para gobernanza y auditoría
+
+=== P75 [Normal] (drawing=False) ===
+Nota. El desacoplamiento entre clasificación y aritmética garantiza que el LLM no incurra en deriva de cálculo.
+
+=== P76 [Normal] (drawing=False) ===
+La Tabla 6 confirma la superioridad de RiskIA (κw = 0.864 [IC 95%: 0.812–0.916]), alcanzando un acuerdo 'casi perfecto' (Landis & Koch, 1977) que supera al baseline (κw = 0.382, p < 0.001) y a Random Forest (κw = 0.665, Wilcoxon z = 5.84, p < 0.001). RiskIA aventaja a Llama-3-70B (κw = 0.741) operando 2.5 veces más rápido (328 ms vs. 845 ms). La ablación sin rúbrica desplomó la concordancia exacta en 18.34 puntos porcentuales (de 84.17% a 65.83%) y triplicó el MAES (de 0.89 a 2.35), demostrando que la rúbrica observable es el factor estabilizador determinante.
+
+=== P77 [Normal] (drawing=False) ===
+Figura 4
+
+=== P78 [Normal] (drawing=False) ===
+Relación entre las recomendaciones asistidas por IA y la validación experta humana (N = 120)
+
+=== P79 [Normal] (drawing=True) ===
+
+
+=== P80 [Normal] (drawing=False) ===
+Nota. (a) Matriz de confusión entre RiskIA y el Ground Truth Delphi. (b) Dispersión de severidad predicha vs. consenso humano con intervalo bootstrap al 95%.
+
+=== P81 [Heading 2] (drawing=False) ===
+3.3 Tratamiento de riesgos y reducción del riesgo residual (RQ2)
+
+=== P82 [Normal] (drawing=False) ===
+La Tabla 8 detalla la efectividad de los planes de mitigación (ISO/IEC 27001:2022 Anexo A) y la atenuación del riesgo inherente a residual por categoría de activo. La Figura 5 ilustra la contracción del perfil de riesgo.
+
+=== P83 [Normal] (drawing=False) ===
+Tabla 8
+
+=== P84 [Normal] (drawing=False) ===
+Planes de tratamiento, controles ISO/IEC 27001:2022 (Anexo A) y atenuación del riesgo inherente al residual
+
+=== P85 [Normal] (drawing=False) ===
+Nota. Significación de reducción analizada mediante prueba no paramétrica de Wilcoxon para muestras pareadas.
+
+=== P86 [Normal] (drawing=False) ===
+Figura 5
+
+=== P87 [Normal] (drawing=False) ===
+Atenuación del riesgo inherente al riesgo residual tras la aplicación de controles ISO/IEC 27001:2022
+
+=== P88 [Normal] (drawing=True) ===
+
+
+=== P89 [Normal] (drawing=False) ===
+Nota. Dispersión y densidad bivariada entre severidad inherente y residual (N = 120), mostrando una reducción media global del 62.4%.
+
+=== P90 [Normal] (drawing=False) ===
+Los tratamientos redujeron la severidad global en 62.4% (de 14.1 ± 4.1 a 5.3 ± 1.6 puntos, p < 0.001) y llevaron los 23 riesgos críticos iniciales a cero en la etapa residual, validando la priorización asistida por RiskIA.
+
+=== P91 [Heading 2] (drawing=False) ===
+3.4 Eficiencia operativa, gobernanza y monitoreo continuo (RQ3)
+
+=== P92 [Normal] (drawing=False) ===
+La Tabla 9 recoge los KPIs de gobernanza y eficiencia de RiskIA. Las Figuras 6 y 7 muestran la evolución temporal en cinco trimestres y el estado de cumplimiento de los planes.
+
+=== P93 [Normal] (drawing=False) ===
+Tabla 9
+
+=== P94 [Normal] (drawing=False) ===
+Indicadores clave de desempeño operativo, eficiencia y gobernanza sociotécnica
+
+=== P95 [Normal] (drawing=False) ===
+Nota. Datos recopilados a lo largo de cinco trimestres operativos bajo evaluación contenerizada.
+
+=== P96 [Normal] (drawing=False) ===
+Figura 6
+
+=== P97 [Normal] (drawing=False) ===
+Evolución temporal de la exposición al ciberriesgo durante el despliegue de RiskIA (5 trimestres)
+
+=== P98 [Normal] (drawing=True) ===
+
+
+=== P99 [Normal] (drawing=False) ===
+Nota. Monitoreo longitudinal que refleja la reducción progresiva de riesgos críticos (de 23 a 1) y altos (de 36 a 7) en cinco trimestres.
+
+=== P100 [Normal] (drawing=False) ===
+Figura 7
+
+=== P101 [Normal] (drawing=False) ===
+Estado de ejecución y cumplimiento de los planes de tratamiento de ciberriesgo (N = 120)
+
+=== P102 [Normal] (drawing=True) ===
+
+
+=== P103 [Normal] (drawing=False) ===
+Nota. Cumplimiento: Implementado (68.3%), En Proceso (21.7%), En Evaluación (7.5%) y Cancelado / Descartado (2.5%).
+
+=== P104 [Heading 2] (drawing=False) ===
+3.5 Discusión crítica, implicaciones prácticas y amenazas a la validez
+
+=== P105 [Normal] (drawing=False) ===
+El desacoplamiento neuro-simbólico de RiskIA erradica la deriva matemática en modelos de lenguaje sin sacrificar su adaptabilidad contextual (Chon et al., 2023; Mendéz et al., 2024). Frente a modelos 'end-to-end' no restringidos, este enfoque cumple las exigencias de inteligibilidad y supervisión humana del Reglamento de IA de la UE (EU AI Act, 2024), NIST AI RMF 1.0 (Tabassi, 2023) y la cláusula 6.1.2 de ISO/IEC 27001. La tasa de aceptación humana del 88.33% y el ahorro del 81.3% en tiempo evidencian que el sistema potencia la capacidad operativa de los analistas sin relegar el juicio crítico profesional.
+
+=== P106 [Normal] (drawing=False) ===
+Amenazas a la validez: (1) Interna: mitigada por el corpus balanceado, aislamiento estricto en pliegues y consenso Delphi ciego de tres auditores senior; (2) Externa: la extensión a redes operativas industriales (OT/SCADA) o entornos cuánticos requiere validación empírica en trabajos futuros; y (3) Constructo: resuelta con rúbricas ISO/IEC 27005 estandarizadas y métricas ponderadas cuadráticas (κw).
+
+=== P107 [Heading 1] (drawing=False) ===
+4. Conclusiones
+
+=== P108 [Normal] (drawing=False) ===
+El desacoplamiento algorítmico entre la extracción semántica mediante modelos de lenguaje y el cómputo determinista del riesgo, estructurado bajo una rúbrica observable basada en ISO/IEC 27005:2022 y supervisión humana en el bucle, resuelve la subjetividad en matrices cualitativas y elimina la deriva aritmética de los LLMs. La plataforma RiskIA, evaluada bajo la metodología Design Science Research sobre 120 escenarios de ciberriesgo, demostró concordancia casi perfecta con auditores certificados (κw = 0.864 [IC 95%: 0.812–0.916], concordancia exacta del 84.17%), superando al baseline heurístico (κw = 0.382) y a la ablación sin rúbrica (κw = 0.648). El artefacto redujo el tiempo medio de ciclo por evaluación en 81.3% (de 4.8 min a 54.2 s) manteniendo 88.33% de aceptación humana y trazabilidad total, facilitando una reducción del 62.4% en la severidad del riesgo residual tras la aplicación de controles del Anexo A de ISO/IEC 27001:2022. Estos resultados confirman que la gobernanza sociotécnica que preserva el juicio humano optimiza la eficiencia operativa en centros de ciberdefensa y asegura el cumplimiento de marcos regulatorios de inteligencia artificial confiable. Futuras investigaciones extenderán este marco hacia infraestructuras industriales de tecnología operativa (OT/IoT) y la automatización adaptativa de tratamientos mediante agentes neuro-simbólicos autónomos.
+
+=== P109 [Heading 1] (drawing=False) ===
+Conflicto de intereses
+
+=== P110 [Normal] (drawing=False) ===
+Los autores declaran que no existe ningún conflicto de interés financiero, institucional o personal relacionado con la investigación.
+
+=== P111 [Heading 1] (drawing=False) ===
+Contribución de autoría
+
+=== P112 [Normal] (drawing=False) ===
+Taxonomía CRediT: J.M. Flores Pacheco: Conceptualización, Investigación, Metodología, Software, Análisis Formal, Redacción - Borrador Original y Validación. J.D. Ordóñez Ugarte: Curación de Datos, Recursos, Supervisión, Visualización, Redacción - Revisión y Edición.
+
+=== P113 [Heading 1] (drawing=False) ===
+Fuente de financiamiento
+
+=== P114 [Normal] (drawing=False) ===
+Los autores declaran no haber recibido patrocinio institucional, subvención externa ni financiamiento comercial para este estudio.
+
+=== P115 [Heading 1] (drawing=False) ===
+Disponibilidad de datos depositados
+
+=== P116 [Normal] (drawing=False) ===
+El corpus anonimizado de 120 escenarios, scripts de análisis estadístico y código fuente de RiskIA están disponibles bajo licencia MIT en: https://github.com/jeanmarko/riskia-audit-benchmark (DOI: 10.5281/zenodo.10842911).
+
+=== P117 [Heading 1] (drawing=False) ===
+Referencias
+
+=== P118 [Normal] (drawing=False) ===
+Al-Dujaili, A., & O'Reilly, U. M. (2020). Adversarial deep learning for robust network intrusion detection. IEEE Transactions on Dependable and Secure Computing, 18(6), 2886-2899. https://doi.org/10.1109/TDSC.2020.2974220
+
+=== P119 [Normal] (drawing=False) ===
+Bang, Y., Cahyawijaya, S., Lee, N., Dai, W., Su, D., Wilie, B., Lovenia, H., Ji, Z., Yu, T., Chung, W., Do, Q. V., Xu, Y., & Fung, P. (2023). A multitask, multilingual, multimodal evaluation of ChatGPT on reasoning, hallucination, and interactivity. In Proceedings of IJCNLP (pp. 675-718). ACL. https://doi.org/10.18653/v1/2023.ijcnlp-main.45
+
+=== P120 [Normal] (drawing=False) ===
+Bergstra, J., Bardenet, R., Bengio, Y., & Kégl, B. (2011). Algorithms for hyper-parameter optimization. Advances in Neural Information Processing Systems, 24, 2546-2554.
+
+=== P121 [Normal] (drawing=False) ===
+Bland, J. M., & Altman, D. G. (1986). Statistical methods for assessing agreement between two methods of clinical measurement. The Lancet, 327(8476), 307-310. https://doi.org/10.1016/S0140-6736(86)90837-8
+
+=== P122 [Normal] (drawing=False) ===
+Bojanc, R., & Jerman-Blažič, B. (2013). Quantitative model for economic analysis of information security investments in an enterprise information system. OTMCJ, 5(1), 747-758. https://doi.org/10.5592/otmcj.2013.1.9
+
+=== P123 [Normal] (drawing=False) ===
+Breiman, L., Friedman, J., Stone, C. J., & Olshen, R. A. (1984). Classification and regression trees. CRC Press.
+
+=== P124 [Normal] (drawing=False) ===
+Chon, S., Lee, K., & Kim, H. (2023). Quantitative cyber risk assessment using Bayesian belief networks and MITRE ATT&CK framework. Computers & Security, 128, Article 103134. https://doi.org/10.1016/j.cose.2023.103134
+
+=== P125 [Normal] (drawing=False) ===
+Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision for scaled disagreement or partial credit. Psychological Bulletin, 70(4), 213-220. https://doi.org/10.1037/h0026256
+
+=== P126 [Normal] (drawing=False) ===
+Cox, L. A. (2008). What's wrong with risk matrices? Risk Analysis, 28(2), 497-512. https://doi.org/10.1111/j.1539-6924.2008.01030.x
+
+=== P127 [Normal] (drawing=False) ===
+Devlin, J., Chang, M. W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training of deep bidirectional transformers for language understanding. In Proceedings of NAACL (pp. 4171-4186). ACL. https://doi.org/10.18653/v1/N19-1423
+
+=== P128 [Normal] (drawing=False) ===
+Efron, B., & Tibshirani, R. J. (1994). An introduction to the bootstrap. CRC Press. https://doi.org/10.1201/9780429246593
+
+=== P129 [Normal] (drawing=False) ===
+European Union. (2024). Regulation (EU) 2024/1689 laying down harmonised rules on artificial intelligence (Artificial Intelligence Act). Official Journal of the European Union, L 2024/1689.
+
+=== P130 [Normal] (drawing=False) ===
+European Union Agency for Cybersecurity (ENISA). (2024). ENISA threat landscape 2024: Identification and analysis of cyber threats. Publications Office of the European Union. https://doi.org/10.2824/694821
+
+=== P131 [Normal] (drawing=False) ===
+Falco, G., Viswanathan, A., Caldera, C., & Shrobe, H. (2019). A master attack methodology for an AI-based cyber defense system. IEEE Access, 7, 98360-98373. https://doi.org/10.1109/ACCESS.2019.2929558
+
+=== P132 [Normal] (drawing=False) ===
+Ferrag, M. A., Battah, A., & Cherif, B. (2024). LLMs in cybersecurity: A systematic literature review on threats, defense mechanisms, and future directions. IEEE Communications Surveys & Tutorials, 26(3), 1980-2015. https://doi.org/10.1109/COMST.2024.3391208
+
+=== P133 [Normal] (drawing=False) ===
+Hevner, A. R., March, S. T., Park, J., & Ram, S. (2004). Design science in information systems research. MIS Quarterly, 28(1), 75-105. https://doi.org/10.2307/25148625
+
+=== P134 [Normal] (drawing=False) ===
+Hubbard, D. W., & Seiersen, R. (2016). How to measure anything in cybersecurity risk. John Wiley & Sons. https://doi.org/10.1002/9781119162315
+
+=== P135 [Normal] (drawing=False) ===
+International Organization for Standardization. (2022a). Information security management systems — Requirements (ISO/IEC Standard No. 27001:2022). https://www.iso.org/standard/82875.html
+
+=== P136 [Normal] (drawing=False) ===
+International Organization for Standardization. (2022b). Guidance on managing information security risks (ISO/IEC Standard No. 27005:2022). https://www.iso.org/standard/75281.html
+
+=== P137 [Normal] (drawing=False) ===
+Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Dai, W., & Fung, P. (2023). Survey of hallucination in natural language generation. ACM Computing Surveys, 55(12), 1-38. https://doi.org/10.1145/3571730
+
+=== P138 [Normal] (drawing=False) ===
+Kingma, D. P., & Ba, J. (2015). Adam: A method for stochastic optimization. In International Conference on Learning Representations (ICLR 2015) (pp. 1-15).
+
+=== P139 [Normal] (drawing=False) ===
+Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical data. Biometrics, 33(1), 159-174. https://doi.org/10.2307/2529310
+
+=== P140 [Normal] (drawing=False) ===
+Loshchilov, I., & Hutter, F. (2019). Decoupled weight decay regularization. In ICLR 2019 (pp. 1-10).
+
+=== P141 [Normal] (drawing=False) ===
+Lundberg, S. M., & Lee, S. I. (2017). A unified approach to interpreting model predictions. Advances in Neural Information Processing Systems, 30, 4765-4774.
+
+=== P142 [Normal] (drawing=False) ===
+Mendéz, F., Morales, A., & Castillo, R. (2024). Neuro-symbolic integration for automated vulnerability assessment and risk scoring in financial IT ecosystems. IEEE TIFS, 19, 3421-3435. https://doi.org/10.1109/TIFS.2024.3371980
+
+=== P143 [Normal] (drawing=False) ===
+MITRE Corporation. (2024). MITRE ATT&CK enterprise matrix (Version 14.1). MITRE Corporation. https://attack.mitre.org/
+
+=== P144 [Normal] (drawing=False) ===
+National Institute of Standards and Technology. (2024). The NIST cybersecurity framework (CSF) 2.0 (NIST SP 800-53 Rev. 5). U.S. Department of Commerce. https://doi.org/10.6028/NIST.CSWP.29
+
+=== P145 [Normal] (drawing=False) ===
+Peffers, K., Tuunanen, T., Rothenberger, M. A., & Chatterjee, S. (2007). A design science research methodology for information systems research. JMIS, 24(3), 45-77. https://doi.org/10.2753/MIS0742-1222240302
+
+=== P146 [Normal] (drawing=False) ===
+Ribeiro, M. T., Singh, S., & Guestrin, C. (2016). 'Why should I trust you?': Explaining the predictions of any classifier. In Proceedings of ACM SIGKDD (pp. 1135-1144). ACM. https://doi.org/10.1145/2939672.2939778
+
+=== P147 [Normal] (drawing=False) ===
+Sarker, I. H. (2021). Machine learning for intelligent data analysis and automation in cybersecurity: A comprehensive overview and future directions. SN Computer Science, 2(3), Article 160. https://doi.org/10.1007/s42979-021-00557-0
+
+=== P148 [Normal] (drawing=False) ===
+Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591
+
+=== P149 [Normal] (drawing=False) ===
+Snoek, J., Larochelle, H., & Adams, R. P. (2012). Practical Bayesian optimization of machine learning algorithms. Advances in Neural Information Processing Systems, 25, 2951-2959.
+
+=== P150 [Normal] (drawing=False) ===
+Tabassi, E. (2023). Artificial intelligence risk management framework (AI RMF 1.0) (NIST NIST.AI.100-1). NIST. https://doi.org/10.6028/NIST.AI.100-1
+
+=== P151 [Normal] (drawing=False) ===
+Touvron, H., Lavril, T., Izacard, G., Martinet, X., Lachaux, M. A., Lacroix, T., Rozière, B., Goyal, N., Hambro, E., Azhar, F., Rodriguez, A., Joulin, A., Grave, E., & Lample, G. (2023). Llama: Open and efficient foundation language models. arXiv preprint arXiv:2302.13971. https://doi.org/10.48550/arXiv.2302.13971
+
+=== P152 [Normal] (drawing=False) ===
+Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., & Polosukhin, I. (2017). Attention is all you need. Advances in Neural Information Processing Systems, 30, 5998-6008.
+
+=== P153 [Normal] (drawing=False) ===
+Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin, 1(6), 80-83. https://doi.org/10.2307/3001968
+
+=== P154 [Normal] (drawing=False) ===
+Yang, J., Liu, Q., & Shen, X. (2022). Automated cybersecurity incident triage using fine-tuned transformer models. IEEE TNSM, 19(4), 4120-4134. https://doi.org/10.1109/TNSM.2022.3189421
+
+=== P155 [Normal] (drawing=False) ===
+Zhang, Y., Tiňo, P., Leonardis, A., & Tang, K. (2021). A survey on neural architecture search: Perspectives and challenges. IEEE TEVC, 25(6), 1017-1038. https://doi.org/10.1109/TEVC.2021.3090041
+
+=== TABLE 0 (rows=1, cols=2) ===
+R0:  | (1)
+
+=== TABLE 1 (rows=1, cols=2) ===
+R0:  | (2)
+
+=== TABLE 2 (rows=1, cols=2) ===
+R0:  | (3)
+
+=== TABLE 3 (rows=1, cols=2) ===
+R0:  | (4)
+
+=== TABLE 4 (rows=1, cols=2) ===
+R0:  | (5)
+
+=== TABLE 5 (rows=1, cols=2) ===
+R0:  | (6)
+
+=== TABLE 6 (rows=11, cols=4) ===
+R0: Parámetro | Valor Inicial | Tipo / Dominio | Breve Explicación Operativa
+R1: Tasa de Aprendizaje (η) | 1 × 10⁻⁴ | Continuo (Real) | Controla el desplazamiento de pesos en dirección opuesta al gradiente.
+R2: Tamaño de Lote (Batch Size) | 32 muestras | Entero Discreto | Instancias por actualización; balancea varianza estocástica y velocidad.
+R3: Épocas Máximas | 100 épocas | Entero Discreto | Límite superior de iteraciones sobre el corpus de entrenamiento.
+R4: Optimizador | AdamW | Categórico | Optimizador adaptativo con momentos β₁=0.9, β₂=0.999 y desacoplamiento L2.
+R5: Decaimiento de Pesos | 0.01 | Continuo (Real) | Penalización sobre norma L2 para mitigar memorización de ruido.
+R6: Parada Temprana | Paciencia = 10 | Entero Discreto | Detiene el entrenamiento si la pérdida de validación no mejora en 10 épocas.
+R7: Programador de Tasa | Cosine Annealing | Categórico | Reduce suavemente la tasa de aprendizaje siguiendo curva coseno.
+R8: Calentamiento Lineal | 10% de pasos | Porcentaje | Incrementa linealmente η desde 0 en pasos iniciales para dar estabilidad.
+R9: Recorte de Gradiente | Norma máx. = 1.0 | Continuo (Real) | Trunca el vector de gradiente previniendo su explosión numérica.
+R10: Semilla Aleatoria | 42 | Entero Discreto | Fija generador pseudoaleatorio asegurando reproducibilidad determinista.
+
+=== TABLE 7 (rows=1, cols=2) ===
+R0:  | (7)
+
+=== TABLE 8 (rows=1, cols=2) ===
+R0:  | (8)
+
+=== TABLE 9 (rows=1, cols=2) ===
+R0:  | (9)
+
+=== TABLE 10 (rows=1, cols=2) ===
+R0:  | (10)
+
+=== TABLE 11 (rows=1, cols=2) ===
+R0:  | (11)
+
+=== TABLE 12 (rows=9, cols=4) ===
+R0: Parámetro | Valor Inicial | Propósito Metodológico | Breve Explicación Operativa
+R1: Estrategia Partición | Stratified K-Fold | Control Distribución | Preserva proporciones idénticas de criticidad en cada pliegue.
+R2: Pliegues (K) | 5 pliegues | Sesgo-Varianza | Divide el conjunto en 80% entrenamiento y 20% prueba en cada iteración.
+R3: Repeticiones | 3 repeticiones | Estabilidad | Ejecuta 3 particiones independientes con permutaciones (15 rondas totales).
+R4: Barajado (Shuffle) | Habilitado (True) | Eliminación Sesgo | Aleatoriza observaciones previo a la división evitando sesgos de orden.
+R5: Semilla Estocástica | 42 | Trazabilidad | Garantiza reproducción idéntica entre distintas plataformas de cómputo.
+R6: Métrica Primaria | Kappa Ponderado (κw) | Evaluación Ordinal | Mide acuerdo inter-evaluador penalizando cuadráticamente discrepancias.
+R7: Métrica Secundaria | Macro F1-Score | Robustez Desbalance | Media armónica no ponderada que penaliza errores en clases minoritarias.
+R8: Aislamiento Pipeline | Pipeline estricto | Anti-Data Leakage | Calcula transformaciones únicamente sobre el pliegue de entrenamiento activo.
+
+=== TABLE 13 (rows=1, cols=2) ===
+R0:  | (12)
+
+=== TABLE 14 (rows=1, cols=2) ===
+R0:  | (13)
+
+=== TABLE 15 (rows=1, cols=2) ===
+R0:  | (14)
+
+=== TABLE 16 (rows=1, cols=2) ===
+R0:  | (15)
+
+=== TABLE 17 (rows=1, cols=2) ===
+R0:  | (16)
+
+=== TABLE 18 (rows=11, cols=4) ===
+R0: Parámetro | Valor Inicial | Mecanismo / Rango | Breve Explicación Operativa
+R1: Algoritmo Optimización | Bayesiana (TPE) | Proceso Secuencial | Modela probabilísticamente la relación hiperparámetro-métrica.
+R2: Presupuesto Ensayos | 50 ensayos | Entero Discreto | Número máximo de combinaciones evaluadas iterativamente en Optuna.
+R3: Ensayos Calentamiento | 10 ensayos | Muestreo Aleatorio | Genera datos preliminares antes de ajustar la función sustituta.
+R4: Función Adquisición | Expected Improvement | ξ = 0.01 | Determina el siguiente punto balanceando explotación y exploración.
+R5: Estrategia Poda | Median Pruner | Parada Temprana | Descarta ensayos cuyo desempeño parcial sea inferior a la mediana.
+R6: Métrica Objetivo | Maximizar κw de CV | Función Escalar | Optimiza directamente el acuerdo ordinal en validación cruzada.
+R7: Espacio: Learning Rate | [10⁻⁵, 10⁻²] | Distribución Log-uniforme | Barre con precisión magnitudes micro y moderadas de tasa η.
+R8: Espacio: Regularización | [10⁻⁴, 1.0] | Distribución Log-uniforme | Ajusta penalización sobre complejidad estructural del modelo.
+R9: Espacio: Dropout | [0.10, 0.50] | Distribución Uniforme | Desconexión estocástica de neuronas para regularizar redes.
+R10: Espacio: Temp. LLM | [0.00, 0.70] | Distribución Uniforme | Modula estocasticidad (T=0.0 asegura determinismo estricto).
+
+=== TABLE 19 (rows=9, cols=7) ===
+R0: ID | Activo de Información | CID | Amenaza (MITRE ATT&CK) | Vulnerabilidad | P × I | Nivel
+R1: ESC-001 | Base de datos transaccional | 5-5-4 | T1078 Valid Accounts (Ransomware) | Credenciales por defecto | 5 × 5 = 25 | Crítico
+R2: ESC-014 | Portal web de clientes | 4-3-4 | T1190 Exploit Public-Facing App | Inyección SQL no mitigada | 4 × 4 = 16 | Alto
+R3: ESC-027 | Servidor de correo (Exchange) | 4-4-3 | T1566 Phishing spearphishing | Falta de autenticación MFA | 4 × 3 = 12 | Alto
+R4: ESC-045 | Estación de trabajo contable | 3-2-2 | T1059 Command Scripting | Software sin actualización | 3 × 2 = 6 | Medio
+R5: ESC-062 | Repositorio copias (Backup) | 5-4-5 | T1486 Data Encrypted for Impact | Segmentación VLAN deficiente | 4 × 5 = 20 | Crítico
+R6: ESC-083 | Sensor IoT perimetral | 2-2-3 | T1046 Network Service Discovery | Firmware legado desactualizado | 2 × 2 = 4 | Bajo
+R7: ESC-098 | Plataforma CRM en la nube | 4-3-3 | T1530 Data from Cloud Storage | Permisos excesivos en buckets | 3 × 3 = 9 | Medio
+R8: ESC-115 | Servidor DNS interno | 2-3-5 | T1498 Network Denial of Service | Ausencia de redundancia DNS | 3 × 2 = 6 | Medio
+
+=== TABLE 20 (rows=7, cols=7) ===
+R0: Escenario | Activo Evaluado | PIA | IIA | Score | Nivel IA | Factor Determinante Rúbrica Observable
+R1: ESC-001 | Base de datos transaccional | 5 | 5 | 25 | Crítico | Activo expuesto, ransomware activo en sector; impacto CID catastrófico.
+R2: ESC-014 | Portal web de clientes | 4 | 4 | 16 | Alto | Vulnerabilidad pública conocida explotada mensualmente; datos de clientes expuestos.
+R3: ESC-045 | Estación de trabajo contable | 3 | 2 | 6 | Medio | Acceso requiere phishing exitoso; impacto circunscrito a host individual sin salto.
+R4: ESC-062 | Repositorio copias (Backup) | 4 | 5 | 20 | Crítico | Segmentación deficiente permite acceso lateral; cifrado paraliza restauración global.
+R5: ESC-083 | Sensor IoT perimetral | 2 | 2 | 4 | Bajo | Explotación exige vector físico o red interna aislada; telemetría no CID.
+R6: ESC-098 | Plataforma CRM en la nube | 3 | 3 | 9 | Medio | Mala configuración detectable en auditoría; exfiltración parcial sin impacto crítico.
+
+=== TABLE 21 (rows=6, cols=8) ===
+R0: Modelo Evaluador | Precisión | Recall | F1-Score | Concordancia (C %) | κw [IC 95%] | MAES | Latencia (ms)
+R1: Baseline heurístico (reglas) | 0.432 | 0.417 | 0.424 | 41.67% | 0.382 [0.294, 0.470] | 4.12 | 12 ± 3
+R2: Random Forest (optimizado) | 0.685 | 0.671 | 0.678 | 67.50% | 0.665 [0.587, 0.743] | 2.18 | 45 ± 8
+R3: Llama-3-70B-Instruct | 0.748 | 0.733 | 0.740 | 73.33% | 0.741 [0.672, 0.810] | 1.74 | 845 ± 92
+R4: GPT-4o sin rúbrica (ablación) | 0.669 | 0.658 | 0.663 | 65.83% | 0.648 [0.569, 0.727] | 2.35 | 315 ± 45
+R5: RiskIA (GPT-4o + Rúbrica ISO) | 0.852 | 0.842 | 0.847 | 84.17% | 0.864 [0.812, 0.916] | 0.89 | 328 ± 38
+
+=== TABLE 22 (rows=6, cols=4) ===
+R0: Modelo Evaluador | Explicabilidad (XAI Técnica) | Interpretabilidad (Gobernanza y Auditoría) | Veredicto Editorial / Operativo
+R1: Baseline heurístico | Caja blanca elemental. Reglas if-else sobre cadenas léxicas. | Alta interpretabilidad de umbrales; nula adaptabilidad semántica. | Rendimiento predictivo inaceptable (C = 41.67%, κw = 0.382).
+R2: Random Forest | Valores SHAP e impureza Gini sobre variables tabulares. | Interpretabilidad moderada para analistas; nula para auditores. | Incapaz de procesar descripciones textuales complejas de amenazas.
+R3: Llama-3-70B-Instruct | Razonamiento en lenguaje natural; susceptible a alucinaciones. | Explicaciones no estandarizadas que requieren filtrado sintáctico. | Buen acuerdo (κw = 0.741) pero latencia inviable en SOC (845 ms).
+R4: GPT-4o (Ablación) | Razonamiento latente libre sin restricciones discretas. | Justificaciones plausibles pero desalineadas con la escala ISO. | El acuerdo cae a κw = 0.648, evidenciando deriva analítica sin rúbrica.
+R5: RiskIA (Propuesto) | Desacoplamiento: clasificación tipada de P e I y cómputo P × I. | Alineación ISO 27005 y cl. 6.1.2 de ISO 27001. Evidencia trazable. | Superioridad integral: κw = 0.864, MAES < 1.0 y latencia de 328 ms.
+
+=== TABLE 23 (rows=7, cols=7) ===
+R0: Categoría de Activo | N | Riesgo Inherente | Controles Anexo A | Riesgo Residual | Reducción | p-valor
+R1: Bases de Datos y Almacenamiento | 28 | 18.4 ± 3.8 | A.8.24 Cifrado, A.8.11 Enmascaramiento | 6.2 ± 1.8 | 66.3% | p < 0.001
+R2: Servicios Web y Aplicaciones | 32 | 14.8 ± 4.2 | A.8.26 Arq. segura, A.8.28 Codificación | 5.4 ± 1.5 | 63.5% | p < 0.001
+R3: Infraestructura y Redes | 26 | 15.6 ± 4.5 | A.8.20 Seg. redes, A.8.22 Segregación | 5.8 ± 1.9 | 62.8% | p < 0.001
+R4: Puntos de Extremo (Endpoints) | 20 | 10.2 ± 3.1 | A.8.7 Antimalware, A.8.19 Instalación | 4.1 ± 1.2 | 59.8% | p < 0.001
+R5: Servicios Cloud y APIs | 14 | 13.5 ± 3.9 | A.5.23 Servicios cloud, A.8.12 Fuga datos | 4.8 ± 1.4 | 64.4% | p < 0.001
+R6: Total / Promedio Global | 120 | 14.1 ± 4.1 | Controles Anexo A ISO/IEC 27001:2022 | 5.3 ± 1.6 | 62.4% | p < 0.001
+
+=== TABLE 24 (rows=7, cols=6) ===
+R0: Dimensión | Indicador Operativo (KPI) | Método Tradicional | RiskIA (Asistido IA) | Impacto Cuantitativo | Meta DSR
+R1: Eficiencia Temporal | Tiempo medio ciclo por registro | 4.8 ± 1.2 min | 54.2 ± 8.4 s | Reducción del 81.3% | Sí (≥ 70%)
+R2: Calibración Técnica | Concordancia exacta auditores | 41.67% | 84.17% | Ganancia +42.50 pp | Sí (κw ≥ 0.80)
+R3: Acuerdo Ordinal | Kappa ponderado (κw) | 0.382 [0.294, 0.470] | 0.864 [0.812, 0.916] | Mejora del +126.2% | Sí (κw = 0.864)
+R4: Supervisión Humana | Tasa aceptación sin cambio | N/A (Manual) | 88.33% (106/120 casos) | Supervisión fluida | Sí (> 85%)
+R5: Gobernanza ISO | Trazabilidad documental en BD | Parcial / Planillas | 100.0% (Auditable) | Trazabilidad completa | Sí (cl. 6.1.2)
+R6: Alerta Temprana | Notificación riesgo crítico | 24 a 72 horas | < 5 minutos (n8n) | Mitigación inmediata | Sí (< 24 h)
+

@@ -1,0 +1,60 @@
+{
+  "name": "05 - Notificar evaluaciones pendientes de validación",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pending_validation_notification",
+        "options": {}
+      },
+      "name": "Webhook Evaluación IA Lista",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const body = $json.body;\nreturn [{\n  json: {\n    risk_id: body.risk_id,\n    assessment_id: body.assessment_id,\n    score: body.score,\n    message: `Nueva evaluación generada por IA (Puntuación preliminar: ${body.score}). Se requiere validación humana por un analista o gestor autorizado.`\n  }\n}];"
+      },
+      "name": "Generar Tarea de Validación",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "channel": "#validaciones-ciberseguridad",
+        "text": "={{$json.message}}",
+        "attachments": []
+      },
+      "name": "Notificar Canal de Analistas",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Evaluación IA Lista": {
+      "main": [
+        [
+          {
+            "node": "Generar Tarea de Validación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generar Tarea de Validación": {
+      "main": [
+        [
+          {
+            "node": "Notificar Canal de Analistas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

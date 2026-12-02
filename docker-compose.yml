@@ -1,0 +1,246 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: riskia-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-riskia_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-riskia_secure_password_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-riskia_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init_db.sql:/docker-entrypoint-initdb.d/init_db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-riskia_admin} -d ${POSTGRES_DB:-riskia_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - riskia-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: riskia-redis
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - riskia-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: riskia-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-riskia_admin}:${POSTGRES_PASSWORD:-riskia_secure_password_2026}@postgres:5432/${POSTGRES_DB:-riskia_db}
+      REDIS_URL: redis://redis:6379/0
+      LANGFLOW_BASE_URL: http://langflow:7860
+      N8N_BASE_URL: http://n8n:5678
+      MOTOR_API_URL: http://motor-flask:5000
+      MODELS_DIR: /app/models
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend:/app
+      - backend_uploads:/app/uploads
+      - shared_models:/app/models
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    networks:
+      - riskia-network
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: riskia-worker
+    restart: unless-stopped
+    command: python -m app.worker
+    depends_on:
+      backend:
+        condition: service_started
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-riskia_admin}:${POSTGRES_PASSWORD:-riskia_secure_password_2026}@postgres:5432/${POSTGRES_DB:-riskia_db}
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+    networks:
+      - riskia-network
+
+  langflow:
+    image: langflowai/langflow:1.0.19
+    container_name: riskia-langflow
+    restart: unless-stopped
+    ports:
+      - "${LANGFLOW_PORT:-7860}:7860"
+    environment:
+      - LANGFLOW_HOST=0.0.0.0
+      - LANGFLOW_PORT=7860
+      - LANGFLOW_AUTO_SAVING=true
+    volumes:
+      - langflow_data:/root/.langflow
+      - ./langflow/flows:/root/flows:ro
+    networks:
+      - riskia-network
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: riskia-n8n
+    restart: unless-stopped
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=false
+      - N8N_HOST=n8n
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=${N8N_PUBLIC_URL:-http://localhost:5678/}
+      - GENERIC_TIMEZONE=America/Bogota
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/home/node/workflows:ro
+    networks:
+      - riskia-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: riskia-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    volumes:
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:80/ || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+    networks:
+      - riskia-network
+
+  motor-flask:
+    build:
+      context: ./motor
+      dockerfile: Dockerfile
+    container_name: riskia-motor-flask
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-riskia_admin}:${POSTGRES_PASSWORD:-riskia_secure_password_2026}@postgres:5432/${POSTGRES_DB:-riskia_db}
+      BACKEND_URL: http://backend:8000
+      MODELS_DIR: /app/models
+      FLASK_PORT: 5000
+    ports:
+      - "${MOTOR_FLASK_PORT:-5000}:5000"
+    volumes:
+      - ./motor:/app
+      - shared_models:/app/models
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    networks:
+      - riskia-network
+
+  motor-streamlit:
+    build:
+      context: ./motor
+      dockerfile: Dockerfile
+    container_name: riskia-motor-streamlit
+    restart: unless-stopped
+    command: streamlit run app_streamlit.py --server.port=8501 --server.address=0.0.0.0 --server.enableCORS=false --server.enableXsrfProtection=false
+    depends_on:
+      motor-flask:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-riskia_admin}:${POSTGRES_PASSWORD:-riskia_secure_password_2026}@postgres:5432/${POSTGRES_DB:-riskia_db}
+      FLASK_API_URL: http://motor-flask:5000
+      BACKEND_URL: http://backend:8000
+      MODELS_DIR: /app/models
+    ports:
+      - "${MOTOR_STREAMLIT_PORT:-8501}:8501"
+    volumes:
+      - ./motor:/app
+      - shared_models:/app/models
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8501/_stcore/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - riskia-network
+
+  reverse-proxy:
+    image: nginx:1.25-alpine
+    container_name: riskia-reverse-proxy
+    restart: unless-stopped
+    ports:
+      - "${REVERSE_PROXY_PORT:-8080}:80"
+    volumes:
+      - ./reverse-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - backend
+      - motor-flask
+      - motor-streamlit
+      - langflow
+      - n8n
+    networks:
+      - riskia-network
+
+networks:
+  riskia-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  backend_uploads:
+    driver: local
+  shared_models:
+    driver: local
+  langflow_data:
+    driver: local
+  n8n_data:
+    driver: local

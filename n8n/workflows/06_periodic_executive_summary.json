@@ -1,0 +1,89 @@
+{
+  "name": "06 - Elaborar resúmenes periódicos de seguimiento",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [1],
+              "triggerAtHour": 7,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "name": "Cron Semanal Lunes 07:00 AM",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://backend:8000/api/analytics/kpis",
+        "method": "GET",
+        "options": {}
+      },
+      "name": "Extraer KPIs Semanales",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const kpi = $json;\nreturn [{\n  json: {\n    report_title: 'Resumen Ejecutivo Semanal de Riesgos RiskIA',\n    summary: `Estado de Ciberseguridad:\\n- Total Riesgos: ${kpi.total_risks}\\n- Críticos Activos: ${kpi.active_critical_risks}\\n- Pendientes de Validación: ${kpi.risks_pending_validation}\\n- Tasa de Aceptación IA: ${kpi.ai_acceptance_rate}%\\n- Eficacia Reducción Residual: ${kpi.avg_residual_reduction}%\\n- Tratamientos Vencidos: ${kpi.overdue_treatments}`\n  }\n}];"
+      },
+      "name": "Formatear Resumen Ejecutivo",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "toEmail": "comite-seguridad@riskia.local,directorio@riskia.local",
+        "subject": "={{$json.report_title}}",
+        "text": "={{$json.summary}}"
+      },
+      "name": "Enviar a Comité de Seguridad",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [920, 300]
+    }
+  ],
+  "connections": {
+    "Cron Semanal Lunes 07:00 AM": {
+      "main": [
+        [
+          {
+            "node": "Extraer KPIs Semanales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer KPIs Semanales": {
+      "main": [
+        [
+          {
+            "node": "Formatear Resumen Ejecutivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatear Resumen Ejecutivo": {
+      "main": [
+        [
+          {
+            "node": "Enviar a Comité de Seguridad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

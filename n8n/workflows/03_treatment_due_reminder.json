@@ -1,0 +1,66 @@
+{
+  "name": "03 - Recordatorio de tratamientos próximos a vencer",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "name": "Cron Diario 08:00 AM",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://backend:8000/api/treatments?status=En%20Progreso",
+        "method": "GET",
+        "options": {}
+      },
+      "name": "Consultar Tratamientos Activos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const now = new Date();\nconst upcoming = [];\nfor (const t of $input.all()) {\n  const dueDate = new Date(t.json.due_date);\n  const diffDays = Math.ceil((dueDate - now) / (1000 * 60 * 60 * 24));\n  if (diffDays > 0 && diffDays <= 5) {\n    upcoming.push({\n      json: {\n        treatment_id: t.json.id,\n        title: t.json.title,\n        risk_code: t.json.risk_code,\n        days_remaining: diffDays,\n        due_date: t.json.due_date,\n        progress: t.json.progress_percent\n      }\n    });\n  }\n}\nreturn upcoming;"
+      },
+      "name": "Filtrar Vencimiento <= 5 Días",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Cron Diario 08:00 AM": {
+      "main": [
+        [
+          {
+            "node": "Consultar Tratamientos Activos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Tratamientos Activos": {
+      "main": [
+        [
+          {
+            "node": "Filtrar Vencimiento <= 5 Días",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

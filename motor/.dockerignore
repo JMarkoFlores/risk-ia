@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+models/*.h5
+models/*.json
+models/*.csv
+.env
+*.log

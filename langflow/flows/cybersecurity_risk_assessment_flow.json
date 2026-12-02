@@ -1,0 +1,50 @@
+{
+  "name": "Cybersecurity Risk Assessment Pipeline",
+  "description": "Visual evaluation flow for ISO/IEC 27005 and NIST RMF cybersecurity risk assessment with observable rubrics and structured output.",
+  "data": {
+    "nodes": [
+      {
+        "id": "PromptTemplate-01",
+        "type": "PromptTemplate",
+        "position": { "x": 100, "y": 200 },
+        "data": {
+          "template": "Eres un asistente de IA de nivel de investigación para evaluación de ciberseguridad.\nActivo: {asset_name} (Clasificación: {asset_classification})\nAmenaza: {threat_name}\nVulnerabilidad: {vulnerability_name}\nEscenario: {scenario}\nControles Existentes: {existing_controls}\n\nUtiliza la Rúbrica Observable ISO/IEC 27005 (1..5 para Probabilidad e Impacto) y devuelve exclusivamente JSON estructurado:\n{\n  \"estimated_probability\": 1..5,\n  \"estimated_impact\": 1..5,\n  \"confidence_score\": 0.0..1.0,\n  \"uncertainty_flag\": boolean,\n  \"needs_human_review\": true,\n  \"factors_considered\": [\"factor1\", \"factor2\"],\n  \"evidences_considered\": [\"evidencia1\"],\n  \"justification\": \"explicación detallada...\",\n  \"suggested_treatment\": \"Evitar|Mitigar|Transferir|Aceptar\",\n  \"recommended_controls\": [\"control ISO 27001...\"]\n}",
+          "input_variables": ["asset_name", "asset_classification", "threat_name", "vulnerability_name", "scenario", "existing_controls"]
+        }
+      },
+      {
+        "id": "OpenAIModel-01",
+        "type": "ChatOpenAI",
+        "position": { "x": 450, "y": 200 },
+        "data": {
+          "model_name": "gpt-4o",
+          "temperature": 0.0,
+          "max_tokens": 1500
+        }
+      },
+      {
+        "id": "StructuredOutput-01",
+        "type": "CustomComponent",
+        "position": { "x": 800, "y": 200 },
+        "data": {
+          "schema_name": "AIAssessmentOutput",
+          "strict_validation": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "PromptTemplate-01",
+        "target": "OpenAIModel-01",
+        "sourceHandle": "prompt",
+        "targetHandle": "messages"
+      },
+      {
+        "source": "OpenAIModel-01",
+        "target": "StructuredOutput-01",
+        "sourceHandle": "message",
+        "targetHandle": "input"
+      }
+    ]
+  }
+}

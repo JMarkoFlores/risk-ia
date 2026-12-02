@@ -1,0 +1,60 @@
+{
+  "name": "04 - Alerta sobre tratamientos vencidos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "treatment_overdue_alert",
+        "options": {}
+      },
+      "name": "Webhook Tratamiento Vencido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const body = $json.body;\nreturn [{\n  json: {\n    severity: 'ALTA',\n    title: `[DESVÍO] Tratamiento Vencido: ${body.title}`,\n    risk_code: body.risk_code,\n    due_date: body.due_date,\n    progress: body.progress_percent,\n    action_required: 'El responsable debe ingresar de inmediato una justificación de prórroga o plan de contingencia.'\n  }\n}];"
+      },
+      "name": "Estructurar Reporte de Desvío",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "toEmail": "gestor@riskia.local,auditor@riskia.local",
+        "subject": "={{$json.title}}",
+        "text": "=ALERTA DE DESVÍO DE SEGURIDAD:\n\nEl plan de tratamiento para el riesgo {{$json.risk_code}} ha superado su fecha límite sin completarse.\nAvance actual: {{$json.progress}}%\nFecha de vencimiento: {{$json.due_date}}\n\nAcción requerida: {{$json.action_required}}"
+      },
+      "name": "Enviar Alerta de Auditoría",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Tratamiento Vencido": {
+      "main": [
+        [
+          {
+            "node": "Estructurar Reporte de Desvío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estructurar Reporte de Desvío": {
+      "main": [
+        [
+          {
+            "node": "Enviar Alerta de Auditoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
